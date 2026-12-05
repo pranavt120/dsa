@@ -1,0 +1,93 @@
+var Twitter = function() {
+    this.tweetsMap = new Map();   // userId -> [[tweetId, timestamp], ...]
+    this.followMap = new Map();   // userId -> [followeeId, ...]
+    this.time = 0;
+};
+
+Twitter.prototype.postTweet = function(userId, tweetId) {
+    this.time++;
+    if (!this.tweetsMap.has(userId)) {
+        this.tweetsMap.set(userId, []);
+    }
+    this.tweetsMap.get(userId).push([tweetId, this.time]);
+};
+
+Twitter.prototype.getNewsFeed = function(userId) {
+    const followees = this.followMap.get(userId) || [];
+    const relevantUserIds = [userId, ...followees];
+
+    const heap = [];
+    const result = [];
+
+    function siftUp(index) {
+        if (index === 0) return;
+        const parentIdx = Math.floor((index - 1) / 2);
+        if (heap[parentIdx][1] < heap[index][1]) {
+            [heap[parentIdx], heap[index]] = [heap[index], heap[parentIdx]];
+            siftUp(parentIdx);
+        }
+    }
+
+    function siftDown(idx) {
+        const leftIdx = 2 * idx + 1;
+        const rightIdx = 2 * idx + 2;
+        if (leftIdx >= heap.length) return;
+
+        let biggerIdx = leftIdx;
+        if (rightIdx < heap.length && heap[rightIdx][1] > heap[leftIdx][1]) {
+            biggerIdx = rightIdx;
+        }
+        if (heap[idx][1] < heap[biggerIdx][1]) {
+            [heap[idx], heap[biggerIdx]] = [heap[biggerIdx], heap[idx]];
+            siftDown(biggerIdx);
+        }
+    }
+
+    function insert(node) {
+        heap.push(node);
+        siftUp(heap.length - 1);
+    }
+
+    function extract() {
+        [heap[0], heap[heap.length - 1]] = [heap[heap.length - 1], heap[0]];
+        const max = heap.pop();
+        siftDown(0);
+        return max;
+    }
+
+    for (const uid of relevantUserIds) {
+        const tweets = this.tweetsMap.get(uid);
+        if (!tweets || tweets.length === 0) continue;
+
+        const lastIdx = tweets.length - 1;
+        const [tweetId, timestamp] = tweets[lastIdx];
+        insert([tweetId, timestamp, uid, lastIdx]);
+    }
+
+    while (heap.length > 0 && result.length < 10) {
+        const [tweetId, timestamp, ownerId, idx] = extract();
+        result.push(tweetId);
+
+        const nextIdx = idx - 1;
+        if (nextIdx >= 0) {
+            const [nextTweetId, nextTimestamp] = this.tweetsMap.get(ownerId)[nextIdx];
+            insert([nextTweetId, nextTimestamp, ownerId, nextIdx]);
+        }
+    }
+
+    return result;
+};
+
+Twitter.prototype.follow = function(followerId, followeeId) {
+    if (!this.followMap.has(followerId)) {
+        this.followMap.set(followerId, new Set());
+    } 
+        this.followMap.get(followerId).add(followeeId);
+    
+};
+
+Twitter.prototype.unfollow = function(followerId, followeeId) {
+    if (this.followMap.has(followerId)){
+        this.followMap.get(followerId).delete(followeeId);
+    }
+};
