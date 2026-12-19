@@ -10,38 +10,39 @@ public class ZeroOneMatrix {
         int rows = mat.length;
         int cols = mat[0].length;
 
+        int[][] dist = new int[rows][cols];
+
         Deque<int[]> queue = new ArrayDeque<>();
 
-        for(int i = 0; i< rows; i++){
-            for(int j = 0; j< cols; j++){
-                if(mat[i][j] == 1){
-                    queue.offer(new int[]{i,j});
+        for(int row = 0; row<rows; row++){
+            for(int col=0; col<cols; col++){
+                if(mat[row][col] == 0){
+                    dist[row][col] = 0; // adding the sources for multi source bfs
+                    queue.offer(new int[]{row, col});
+                }else{
+                    dist[row][col] = -1; // for not reached yet.
                 }
             }
         }
 
         while(!queue.isEmpty()){
-            int size = queue.size();
+            int[] cell = queue.poll();
 
-            for(int k = 0; k< size; k++){
-                int[] out = queue.poll();
+            for(int[] d : dirs){
+               int nr = cell[0] + d[0], nc = cell[1] + d[1];
+                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+                if (dist[nr][nc] != -1) continue;     //continue, not break
+                dist[nr][nc] = dist[cell[0]][cell[1]] + 1;   // FIX 4: set the NEIGHBOUR
+                queue.offer(new int[]{nr, nc});
 
-                for(int[] dir : dirs){
-                    int nr = out[0] + dir[0], nc = out[1] + dir[1];
-                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
-                    if(mat[nr][nc] == 0) break;
-                    mat[out[0]][out[1]] += 1;                       
-                    queue.offer(new int[]{nr, nc});
-                    break;
-                   
-                }
 
             }
         }
 
         
+        
 
-        return mat;
+        return dist;
     }
 
     public static void main(String[] args) {
