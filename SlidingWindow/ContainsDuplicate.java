@@ -1,38 +1,15 @@
-package SlidingWindow;
+import java.util.*;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+class ContainsDuplicate {
 
-public class ContainsDuplicate {
-    // O(n log n) time, O(1) space with sorting
-    public boolean containsDuplicateSorted(int[] nums) {
-        if (nums.length == 0 || nums.length == 1) {
-            return false;
-        }
+    public boolean containsNearbyDuplicate(int[] nums, int k) {
+        Map<Integer,Integer> map = new HashMap<>();
 
-        Arrays.sort(nums);
-        for (int i = 1; i < nums.length; i++) {
-            if (nums[i] == nums[i - 1]) {
-                return true;
-            }
-        }
 
-        return false;
-    }
+        for(int i = 0; i < nums.length; i++){
+            if(map.containsKey(nums[i]) && Math.abs(map.get(nums[i]) - i) <= k) return true;
 
-    // O(n) space with O(n) time complexity using HashSet
-    public boolean containsDuplicateSet(int[] nums) {
-        if (nums.length == 0 || nums.length == 1) {
-            return false;
-        }
-
-        Set<Integer> seen = new HashSet<>();
-        for (int num : nums) {
-            if (seen.contains(num)) {
-                return true;
-            }
-            seen.add(num);
+            map.put(nums[i], i);
         }
 
         return false;

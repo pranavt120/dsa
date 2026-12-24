@@ -33,4 +33,28 @@ class PermutationInString {
         return false;
 
     }
+
+    public boolean checkInclusion1(String s1, String s2) {
+    int k = s1.length();
+    if (k > s2.length()) return false;
+
+    int[] need = new int[26], window = new int[26];
+    for (char c : s1.toCharArray()) need[c - 'a']++;      // build need FIRST
+
+    int matches = 0;
+    for (int r = 0; r < s2.length(); r++) {
+        int in = s2.charAt(r) - 'a';
+        window[in]++;
+        if (window[in] <= need[in]) matches++;             // needed copy
+
+        if (r >= k) {                                      // window too big: drop left
+            int out = s2.charAt(r - k) - 'a';
+            window[out]--;
+            if (window[out] < need[out]) matches--;        // lost a needed copy
+        }
+        // INVARIANT: window == counts of s2[max(0, r-k+1) .. r]
+        if (matches == k) return true;
+    }
+    return false;
+}
 }
